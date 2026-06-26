@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adopt Me! Sleek Trade Hub</title>
+    <style>
+        :root {
+            --bg-primary: #0a0b0d;
+            --bg-secondary: #12141c;
+            --bg-tertiary: #1e2230;
+            --accent: #00ff88;
+            --accent-hover: #00cc6e;
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --border-color: #2f364d;
+            --trade-green: #2ecc71;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        sidebar {
+            width: 260px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--text-main);
+            background-color: var(--bg-tertiary);
+        }
+
+        .nav-btn.active {
+            border-left: 3px solid var(--accent);
+        }
+
+        .hwid-tag {
+            margin-top: auto;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-primary);
+            padding: 8px;
+            border-radius: 6px;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Main Content Container */
+        main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        /* Value Grid & Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 140px;
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: var(--bg-primary);
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .card-stats {
+            margin: 12px 0;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+        }
+
+        .hype-btn {
+            width: 100%;
+            background-color: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .hype-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .hype-btn:disabled {
+            background-color: var(--bg-tertiary);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Adopt Me Trade UI Layout */
+        .trade-container {
+            display: flex;
+            gap: 20px;
+            max-width: 900px;
+            margin-top: 20px;
+        }
+
+        .trade-box {
+            flex: 1;
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .trade-box.active-trade {
+            border-color: var(--trade-green);
+        }
+
+        .trade-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .trade-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .trade-slot {
+            aspect-ratio: 1;
+            background-color: var(--bg-primary);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trade-slot img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        /* Chat Rooms & Forums */
+        .pane {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            height: 450px;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+        }
+
+        .pane-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        input, select {
+            flex: 1;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 14px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .action-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .forum-post, .chat-msg {
+            background: var(--bg-primary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <sidebar>
+        <div class="logo">AdoptTrade</div>
+        <button class="nav-btn active" onclick="switchTab('values')">Value List</button>
+        <button class="nav-btn" onclick="switchTab('trading')">Trade Window</button>
+        <button class="nav-btn" onclick="switchTab('forums')">Trading Forums</button>
+        <button class="nav-btn" onclick="switchTab('chat')">Chat Rooms</button>
+        
+        <div class="hwid-tag">
+            <strong>Simulated HWID:</strong><br>
+            <span id="hwid-display">Generating...</span>
+        </div>
+    </sidebar>
+
+    <main>
+        <section id="values" class="view-section active">
+            <h2>Trending Values & Demand</h2>
+            <div class="grid" id="values-grid"></div>
+        </section>
+
+        <section id="trading" class="view-section">
+            <h2>Adopt Me Simulated Trade Canvas</h2>
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 0.9rem; color: var(--text-muted)">Configure Counterparty Username: </label>
+                <input type="text" id="other-username" value="AdoptMeTrader99" oninput="updateTraderName()" style="max-width: 200px; padding: 5px; margin-left: 10px;">
+            </div>
+            <div class="trade-container">
+                <div class="trade-box">
+                    <div class="trade-header">YOU</div>
+                    <div class="trade-grid">
+                        <div class="trade-slot" onclick="addTradeItem('you', 0)" id="you-0">Click to add item</div>
+                        <div class="trade-slot" onclick="addTradeItem('you', 1)" id="you-1">Click to add item</div>
+                        <div class="trade-slot" onclick="addTradeItem('you', 2)" id="you-2">Click to add item</div>
+                        <div class="trade-slot" onclick="addTradeItem('you', 3)" id="you-3">Click to add item</div>
+                    </div>
+                </div>
+                <div class="trade-box active-trade">
+                    <div class="trade-header" id="other-header-title">OTHER</div>
+                    <div class="trade-grid">
+                        <div class="trade-slot" onclick="addTradeItem('other', 0)" id="other-0">Click to add item</div>
+                        <div class="trade-slot" onclick="addTradeItem('other', 1)" id="other-1">Click to add item</div>
+                        <div class="trade-slot" onclick="addTradeItem('other', 2)" id="other-2">Click to add item</div>
+                        <div class="trade-slot" onclick="addTradeItem('other', 3)" id="other-3">Click to add item</div>
+                    </div>
+                </div>
+            </div>
+            <button class="action-btn" style="margin-top:20px; background: var(--trade-green); color: white;" onclick="clearTradeWindow()">Reset Trade Layout</button>
+        </section>
+
+        <section id="forums" class="view-section">
+            <h2>Trading Forums</h2>
+            <div class="pane">
+                <div class="pane-content" id="forum-posts">
+                    <div class="forum-post">
+                        <div class="meta">Posted by User_7734 • Value Expert</div>
+                        <div>Trading Neon Fly Ride Frost Dragon for clean offers only! No modern elements.</div>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="forum-input" placeholder="Create a trading discussion or offer post...">
+                    <button class="action-btn" onclick="submitForumPost()">Post</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="chat" class="view-section">
+            <h2>Live Global Chat Room</h2>
+            <div class="pane">
+                <div class="pane-content" id="chat-messages">
+                    <div class="chat-msg"><div class="meta">System</div>Welcome to the minimalist trading server. Keep trades safe!</div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="chat-input" placeholder="Type a message into chat...">
+                    <button class="action-btn" onclick="submitChatMessage()">Send</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Data Base Setup including dynamic local storage mock updates
+        let petsData = [
+            { id: "shadow", name: "Shadow Dragon", category: "Pet", value: 150, demand: "High", img: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=400&auto=format&fit=crop&q=60" },
+            { id: "bat", name: "Bat Dragon", category: "Pet", value: 130, demand: "High", img: "https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=400&auto=format&fit=crop&q=60" },
+            { id: "frost", name: "Frost Dragon", category: "Pet", value: 100, demand: "Very High", img: "https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=400&auto=format&fit=crop&q=60" },
+            { id: "cc", name: "Candy Cannon", category: "Toy", value: 110, demand: "Medium", img: "https://images.unsplash.com/photo-1581798459219-318e76aecc7b?w=400&auto=format&fit=crop&q=60" },
+            { id: "tomb", name: "Tombstone Ghostify", category: "Toy", value: 45, demand: "Stable", img: "https://images.unsplash.com/photo-1604005950576-8745a59405af?w=400&auto=format&fit=crop&q=60" },
+            { id: "scooter", name: "Neon Black Scooter", category: "Vehicle", value: 200, demand: "Collectors", img: "https://images.unsplash.com/photo-1597200381847-30ec200eeb9a?w=400&auto=format&fit=crop&q=60" }
+        ];
+
+        // Unique Browser ID Generation ("HWID Mock")
+        function generateMangledHWID() {
+            let id = localStorage.getItem('mock_hwid');
+            if (!id) {
+                id = 'HWID-' + Math.random().toString(36).substr(2, 9).toUpperCase() + '-' + navigator.userAgent.charCodeAt(0);
+                localStorage.setItem('mock_hwid', id);
+            }
+            return id;
+        }
+
+        const userHWID = generateMangledHWID();
+        document.getElementById('hwid-display').innerText = userHWID;
+
+        // Initialize state variables
+        if (!localStorage.getItem('hyped_pets')) {
+            localStorage.setItem('hyped_pets', JSON.stringify({}));
+        }
+
+        // Tab System
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Render Values List & Manage Hype Restrictions
+        function renderValues() {
+            const grid = document.getElementById('values-grid');
+            grid.innerHTML = '';
+            const hypedRegistry = JSON.parse(localStorage.getItem('hyped_pets'));
+            const alreadyHyped = hypedRegistry[userHWID] || [];
+
+            petsData.forEach(pet => {
+                const standardHypeBonus = alreadyHyped.includes(pet.id) ? 5 : 0;
+                const totalValue = pet.value + standardHypeBonus;
+                const isBtnDisabled = alreadyHyped.includes(pet.id) ? 'disabled' : '';
+
+                const cardHTML = `
+                    <div class="card">
+                        <img src="${pet.img}" alt="${pet.name}">
+                        <h3>${pet.name}</h3>
+                        <span class="badge">${pet.category}</span>
+                        <div class="card-stats">
+                            <span>Value: <strong>${totalValue}</strong></span>
+                            <span>Demand: <strong>${pet.demand}</strong></span>
+                        </div>
+                        <button class="hype-btn" ${isBtnDisabled} onclick="hypePet('${pet.id}')">
+                            ${alreadyHyped.includes(pet.id) ? 'Already Hyped' : 'Hype Item'}
+                        </button>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+        }
+
+        function hypePet(petId) {
+            const hypedRegistry = JSON.parse(localStorage.getItem('hyped_pets'));
+            if (!hypedRegistry[userHWID]) {
+                hypedRegistry[userHWID] = [];
+            }
+            
+            hypedRegistry[userHWID].push(petId);
+            localStorage.setItem('hyped_pets', JSON.stringify(hypedRegistry));
+            renderValues();
+        }
+
+        // Trade Screen Controller
+        function updateTraderName() {
+            const name = document.getElementById('other-username').value;
+            document.getElementById('other-header-title').innerText = name ? name.toUpperCase() : "OTHER";
+        }
+
+        function addTradeItem(side, index) {
+            const selection = prompt("Enter Pet/Item name to add (e.g. Shadow Dragon, Bat Dragon, Frost Dragon):");
+            if (!selection) return;
+
+            const targetSlot = document.getElementById(`${side}-${index}`);
+            const matchedPet = petsData.find(p => p.name.toLowerCase() === selection.toLowerCase());
+
+            if (matchedPet) {
+                targetSlot.innerHTML = `<img src="${matchedPet.img}" title="${matchedPet.name}">`;
+                targetSlot.style.borderStyle = "solid";
+            } else {
+                targetSlot.innerText = selection;
+                targetSlot.style.borderStyle = "solid";
+            }
+        }
+
+        function clearTradeWindow() {
+            const slots = document.querySelectorAll('.trade-slot');
+            slots.forEach(slot => {
+                slot.innerHTML = "Click to add item";
+                slot.style.borderStyle = "dashed";
+            });
+        }
+
+        // Live Mock Forums
+        function submitForumPost() {
+            const input = document.getElementById('forum-input');
+            if (!input.value.trim()) return;
+
+            const postsBox = document.getElementById('forum-posts');
+            const newPost = document.createElement('div');
+            newPost.className = 'forum-post';
+            newPost.innerHTML = `
+                <div class="meta">Posted by Anonymous (${userHWID.substring(0,8)}) • Just Now</div>
+                <div>${input.value}</div>
+            `;
+            postsBox.prepend(newPost);
+            input.value = '';
+        }
+
+        // Live Mock Chat Box
+        function submitChatMessage() {
+            const input = document.getElementById('chat-input');
+            if (!input.value.trim()) return;
+
+            const chatBox = document.getElementById('chat-messages');
+            const newMsg = document.createElement('div');
+            newMsg.className = 'chat-msg';
+            newMsg.innerHTML = `
+                <div class="meta">Trader_${userHWID.substring(5,10)}</div>
+                <div>${input.value}</div>
+            `;
+            chatBox.appendChild(newMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            input.value = '';
+        }
+
+        // Initialize App
+        renderValues();
+    </script>
+</body>
+</html>
